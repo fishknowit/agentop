@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>agentop · 用量总览</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="boot">
+  <svg width="0" height="0" class="icons" aria-hidden="true">
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zm0 4 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2q4 3 9 3v6q0 7-9 11-9-4-9-11V5q5 0 9-3Zm-4 9 3 3 5-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+    <symbol id="activity" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+    <symbol id="resume" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z"/></symbol>
+    <symbol id="warn" viewBox="0 0 24 24"><path d="M12 3 1 21h22zm0 7v4m0 3v.2"/></symbol>
+    <symbol id="block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.1"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l-1-1"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="overviewIcon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 20h18M5 16V9m7 7V4m7 12V7" stroke-width="2.2"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="m3 17 6-7 4 4 8-10m-6 0h6v6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="pop" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><path stroke-width="3.3" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <a class="brand" href="#home"><img src="/favicon.svg" width="32" height="32" alt="">agentop</a>
+    <nav>
+      <a href="#home"><svg class="icon" aria-hidden="true"><use href="#overviewIcon"/></svg><span data-en="Overview">总览</span></a>
+      <a href="#sessions"><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg><span data-en="Sessions">会话</span><span id="sessionsBadge" class="navBadge" hidden></span></a>
+      <a href="#events"><svg class="icon" aria-hidden="true"><use href="#activity"/></svg><span data-en="Activity">活动</span></a>
+    </nav>
+    <div class="connection" id="connection" role="status">连接中</div>
+    <button id="mini" class="bare" hidden><svg class="icon" aria-hidden="true"><use href="#pop"/></svg><span data-en="Float">浮窗</span></button>
+    <button id="theme" class="bare"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg></button>
+    <button id="language" class="bare"><svg class="icon" aria-hidden="true"><use href="#globe"/></svg><span>EN</span></button>
+  </div></header>
+  <main class="wrap">
+    <section id="welcome" hidden>
+      <div class="orbit" aria-hidden="true">
+        <svg viewBox="0 0 400 190" fill="none">
+          <g transform="translate(200 94) rotate(-13)" stroke="currentColor">
+            <ellipse rx="159" ry="56" opacity=".37" stroke-dasharray="3 5"/>
+            <ellipse rx="122" ry="42" opacity=".48"/>
+            <circle cx="-122" r="4" fill="currentColor"/><circle cx="142" cy="-25" r="3" fill="currentColor"/>
+            <circle class="orbitDot" cx="93" cy="27" r="3.5" fill="var(--paper)" stroke-width="2"/>
+          </g>
+          <path d="m94 44 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm213 93 1 4 5 1-5 2-1 5-2-5-4-2 4-1z" fill="currentColor"/>
+        </svg>
+        <div><img src="/favicon.svg" alt="" width="58" height="58"></div>
+      </div>
+      <h1 data-en="Add your first service">添加你的第一个服务</h1>
+      <p id="welcomeHint"></p>
+      <div class="startActions">
+        <button id="begin" class="primary"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg><span data-en="Add service">添加服务</span></button>
+        <button id="preview" data-en="Try the demo">查看演示</button>
+      </div>
+      <small><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span data-en="Connect with local clients. No API keys required.">通过本机客户端接入，无需填写密钥</span></small>
+    </section>
+    <div class="pageHead">
+      <h1 id="pageTitle">用量总览</h1>
+      <span id="mode" hidden></span>
+      <time id="clockText"></time>
+      <span id="quotaSource" hidden></span>
+      <button id="syncQuota" hidden><svg class="icon" aria-hidden="true"><use href="#refresh"/></svg><span data-en="Sync quota">刷新额度</span></button>
+      <button id="setup" class="primary" hidden><svg class="icon" aria-hidden="true"><use href="#plus"/></svg><span data-en="Add service">添加服务</span></button>
+      <button id="backHome" hidden data-en="Exit demo">退出演示</button>
+      <button id="replay" hidden><svg class="icon" aria-hidden="true"><use href="#refresh"/></svg><span data-en="Replay">重新演示</span></button>
+    </div>
+    <div id="notice" role="alert" hidden></div>
+    <div id="accounts" hidden>
+      <article id="claude" class="provider card">
+        <div class="pHead">
+          <img class="mark" alt="" src="/brands/claude.png" width="36" height="36">
+          <div class="pIntro"><h2 class="name"></h2><span class="origin"></span></div>
+          <button type="button" class="more bare" hidden><svg class="icon" aria-hidden="true"><use href="#more"/></svg></button>
+        </div>
+        <button class="pending" hidden></button>
+        <div class="pBody">
+          <div><span class="week" data-en="Weekly left">周额度剩余</span><strong><span class="big"></span><span class="unit"></span></strong>
+            <span class="reset"></span></div>
+          <svg class="pRing" aria-hidden="true" viewBox="0 0 108 108">
+            <defs><mask id="claudeTicks"><circle cx="54" cy="54" r="44" stroke="white" fill="none" stroke-width="14" pathLength="100" stroke-dasharray=".84 .41"/></mask></defs>
+            <g mask="url(#claudeTicks)" stroke-width="16" fill="none">
+              <circle cx="54" cy="54" r="44" class="track"/>
+              <circle cx="54" cy="54" r="44" pathLength="100" class="ring" transform="rotate(-90 54 54)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="five">
+          <div class="fiveRow"><span data-en="5-hour left">5 小时剩余</span><b class="fiveValue"></b><span class="fiveReset"></span></div>
+          <svg class="fiveTrack" viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true"><rect class="fiveFill" x="0" y="0" width="0" height="5" rx="2.5"/></svg>
+        </div>
+      </article>
+      <article id="antigravity" class="provider card">
+        <div class="pHead">
+          <img class="mark" alt="" src="/brands/antigravity.png" width="36" height="36">
+          <div class="pIntro"><h2 class="name"></h2><span class="origin"></span><select id="groupPicker" aria-label="Model group" hidden></select></div>
+          <button type="button" class="more bare" hidden><svg class="icon" aria-hidden="true"><use href="#more"/></svg></button>
+        </div>
+        <button class="pending" hidden></button>
+        <div class="pBody">
+          <div><span class="week" data-en="Weekly left">周额度剩余</span><strong><span class="big"></span><span class="unit"></span></strong>
+            <span class="reset"></span></div>
+          <svg class="pRing" aria-hidden="true" viewBox="0 0 108 108">
+            <defs><mask id="agyTicks"><circle cx="54" cy="54" r="44" stroke="white" fill="none" stroke-width="14" pathLength="100" stroke-dasharray=".84 .41"/></mask></defs>
+            <g mask="url(#agyTicks)" stroke-width="16" fill="none">
+              <circle cx="54" cy="54" r="44" class="track"/>
+              <circle cx="54" cy="54" r="44" pathLength="100" class="ring" transform="rotate(-90 54 54)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="five">
+          <div class="fiveRow"><span data-en="5-hour left">5 小时剩余</span><b class="fiveValue"></b><span class="fiveReset"></span></div>
+          <svg class="fiveTrack" viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true"><rect class="fiveFill" x="0" y="0" width="0" height="5" rx="2.5"/></svg>
+        </div>
+      </article>
+      <article id="codex" class="provider card">
+        <div class="pHead">
+          <img class="mark" alt="" src="/brands/codex.png" width="36" height="36">
+          <div class="pIntro"><h2 class="name"></h2><span class="origin"></span></div>
+          <button type="button" class="more bare" hidden><svg class="icon" aria-hidden="true"><use href="#more"/></svg></button>
+        </div>
+        <button class="pending" hidden></button>
+        <div class="pBody">
+          <div><span class="week" data-en="Weekly left">周额度剩余</span><strong><span class="big"></span><span class="unit"></span></strong>
+            <span class="reset"></span></div>
+          <svg class="pRing" aria-hidden="true" viewBox="0 0 108 108">
+            <defs><mask id="codexTicks"><circle cx="54" cy="54" r="44" stroke="white" fill="none" stroke-width="14" pathLength="100" stroke-dasharray=".84 .41"/></mask></defs>
+            <g mask="url(#codexTicks)" stroke-width="16" fill="none">
+              <circle cx="54" cy="54" r="44" class="track"/>
+              <circle cx="54" cy="54" r="44" pathLength="100" class="ring" transform="rotate(-90 54 54)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="five">
+          <div class="fiveRow"><span data-en="5-hour left">5 小时剩余</span><b class="fiveValue"></b><span class="fiveReset"></span></div>
+          <svg class="fiveTrack" viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true"><rect class="fiveFill" x="0" y="0" width="0" height="5" rx="2.5"/></svg>
+        </div>
+      </article>
+    </div>
+    <div class="upper duo">
+      <section id="projection" class="hero card">
+        <svg id="terrain" viewBox="0 0 900 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="capHead">
+          <h2><svg class="icon" aria-hidden="true"><use href="#layers"/></svg><span id="quotaTitle">订阅额度</span></h2>
+          <span id="forecastStatus" hidden></span>
+          <button id="explain" class="bare"><svg class="icon" aria-hidden="true"><use href="#info"/></svg><span data-en="How it works">预测依据</span></button>
+        </div>
+        <div class="capBody">
+          <div class="dial">
+            <svg id="gauge" viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <linearGradient id="arcColor" x1="0%" y1="100%" x2="95%" y2="10%"><stop stop-color="#36c8c0"/><stop offset="1" stop-color="#adffd4"/></linearGradient>
+              </defs>
+              <circle class="gaugeOuter" cx="100" cy="100" r="91" stroke-width="1" fill="none"/>
+              <g id="marks" stroke-width="2.6" stroke-linecap="round"></g>
+              <circle class="gaugeInner" cx="100" cy="100" r="70" stroke-width="1" fill="none"/>
+            </svg>
+            <div class="dialText"><strong id="percent">—</strong><span id="ringLabel">剩余额度</span></div>
+          </div>
+          <div class="estimates">
+            <div id="primaryLabel"></div>
+            <div id="runway"></div>
+            <div id="until"></div>
+            <div class="facts">
+              <div><span id="paceLabel"></span><b id="pace"></b></div>
+              <div><span id="targetLabel"></span><b id="daily"></b></div>
+              <div><span id="todayLabel"></span><b id="todayBudget"></b></div>
+            </div>
+          </div>
+        </div>
+        <div id="quotas"></div>
+        <div class="capFoot"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg><span id="countdown"></span><span id="advice"></span></div>
+      </section>
+      <section class="daily-usage card">
+        <div class="cardHead"><h2><svg class="icon" aria-hidden="true"><use href="#history"/></svg><span id="historyTitle">账号用量</span></h2><span id="daysLabel"></span></div>
+        <div id="dailySummary"></div>
+        <div id="dailyBars"></div>
+        <div id="dailyFoot"></div>
+      </section>
+    </div>
+    <div class="middle duo">
+      <section id="overview" class="summary card">
+        <div class="cardHead">
+          <h2><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg><span id="localTitle" data-en="Local usage">本机用量</span></h2>
+          <div class="toggle" id="range"><button id="minute" data-en="1 min">1 分钟</button><button id="hour" data-en="1 hour">1 小时</button></div>
+        </div>
+        <div class="metrics">
+          <button id="tokenTab"><span id="totalLabel"></span><strong id="total">—</strong></button>
+          <button id="costTab"><span data-en="Est. cost / min">预估费用 / 分</span><strong id="rate">—</strong></button>
+          <div><span data-en="Tokens / min">Token / 分</span><strong id="tokens">—</strong></div>
+          <div><span data-en="Cache hit rate">缓存命中率</span><strong id="cache">—</strong></div>
+        </div>
+        <svg id="chart" role="img"></svg>
+        <div id="chartFoot"><span id="chartLabel"></span><span id="pricing"></span></div>
+        <p id="mixedHint" hidden data-en="Logs and proxy usage are matched by message ID. Without a shared ID, the same request may count twice. Monitor overlapping sessions through one source.">日志与代理按消息 ID 去重。缺少共同 ID 时可能重复计入，同一会话建议只选择一种监控方式。</p>
+      </section>
+      <section class="events card">
+        <div class="cardHead">
+          <h2><svg class="icon" aria-hidden="true"><use href="#activity"/></svg><span data-en="Activity">实时活动</span></h2>
+          <div class="toggle"><button id="all" aria-pressed="true" data-en="All">全部</button><button id="issues" aria-pressed="false" data-en="Issues">异常</button></div>
+        </div>
+        <ol id="feed"></ol>
+      </section>
+    </div>
+    <section class="sessions card" id="sessionPanel">
+      <div class="cardHead"><h2><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg><span data-en="Sessions">会话列表</span><span id="count"></span></h2>
+        <span id="running"></span>
+        <label class="search"><svg class="icon" aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" maxlength="80"></label>
+        <select id="sort"><option value="recent" data-en="Latest">最近活动</option><option value="tokens" data-en="Most tokens">用量最高</option><option value="cost" data-en="Highest cost">费用最高</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th data-en="Agent">会话</th><th data-en="Status">状态</th><th data-en="Tokens/min">Token / 分</th><th data-en="Cost/min">费用 / 分</th><th id="budgetLabel"></th><th id="actionTitle"></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="empty" hidden></div>
+      <section id="details" hidden>
+        <div><h3 id="sessionName"></h3><span id="reason"></span></div>
+        <dl id="stats"></dl>
+      </section>
+    </section>
+    <footer><span id="source"></span><span id="policy"></span></footer>
+  </main>
+  <dialog id="setupDialog" aria-labelledby="setupTitle">
+    <div class="cardHead"><h2 id="setupTitle">添加服务</h2><button class="bare" id="closeSetup" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <div id="options"></div>
+    <div id="configure" hidden>
+      <div id="sourceTag"></div>
+      <p id="instructions"></p>
+      <p id="setupPort" class="tempHint" hidden></p>
+      <pre id="setupText"></pre>
+      <button id="copySetup"></button>
+      <p id="configHint"></p>
+      <div class="buttons"><button id="cancelSetup"></button><button id="commit"></button></div>
+    </div>
+    <p id="sourceError" hidden role="alert"></p>
+  </dialog>
+  <dialog id="miniHelp" aria-labelledby="miniTitle">
+    <div class="cardHead"><h2 id="miniTitle" data-en="Floating monitor">桌面浮窗</h2><button class="bare" id="closeMini" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <p id="miniInstructions"></p>
+    <pre id="miniCommand"></pre>
+    <p data-en="Requires Python with Tk. For Claude Code, use the same fixed port as your status line.">需要带 Tk 的 Python。使用 Claude Code 时，请将状态栏与浮窗的端口保持一致。</p>
+  </dialog>
+  <dialog id="method" aria-labelledby="methodTitle">
+    <div class="cardHead"><h2 id="methodTitle" data-en="How the forecast works">预测依据</h2><button class="bare" id="dismiss" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <div id="methodBody"></div>
+  </dialog>
+  <dialog id="alert" role="alertdialog" aria-labelledby="dialogTitle" aria-describedby="description">
+    <div id="symbol"></div>
+    <h2 id="dialogTitle"></h2>
+    <p id="description"></p>
+    <div class="buttons"><button id="cancel" autofocus></button><button id="confirm"></button></div>
+  </dialog>
+</body>
+</html>

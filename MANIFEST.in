@@ -1,0 +1,8 @@
+include README.md prices.example.json
+include agentop-tray.cmd demo.cmd showcase.cmd agentop-zh.cmd codex-zh.cmd
+include demo.gif
+include docs/*.png docs/*.md
+include LICENSE SECURITY.md CONTRIBUTING.md README.zh-CN.md
+include scripts/build.py scripts/render_demo.py
+recursive-include tests test_*.py
+global-exclude *.py[cod] .env .env.* prices.json
