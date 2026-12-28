@@ -1,0 +1,182 @@
+/* Embedded, self-contained product preview. */
+#demo {
+  --d-bg:#0d1216; --d-toolbar:#12191d; --d-panel:#141c21; --d-select:#233036;
+  --d-rule:#253036; --d-edge:#324047; --d-text:#f2f7f8; --d-dim:#a0afb6;
+  --d-accent:#5cf4c6; --d-warn:#ffb079; --d-red:#ff8c82; --d-scale:#92a3ae;
+  --d-mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --d-pad:clamp(20px,2.4vw,32px);
+  color:var(--d-text); text-align:left; font-size:14px; line-height:1.4;
+  letter-spacing:normal; font-variant-numeric:tabular-nums; color-scheme:dark;
+}
+#demo.d-light {
+  --d-bg:#fdfefe; --d-toolbar:#f4f7f9; --d-panel:#f1f5f6; --d-select:#e3eaed;
+  --d-rule:#dbe4e6; --d-edge:#cad7da; --d-text:#162427; --d-dim:#50626d;
+  --d-accent:#00755e; --d-warn:#ab4e12; --d-red:#b23732; --d-scale:#536574;
+  color-scheme:light;
+}
+#demo .d-shell {
+  background:var(--d-bg); border:1px solid var(--d-edge); border-radius:17px;
+  box-shadow:0 24px 80px #0005,0 0 0 5px #9bbdca08; overflow:hidden;
+}
+#demo * { box-sizing:border-box }
+#demo [hidden] { display:none !important }
+#demo b { font-family:var(--d-mono); font-weight:550 }
+#demo strong { font-weight:600; color:var(--d-text); letter-spacing:-.02em }
+#demo button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer;
+  background:transparent; color:var(--d-dim); padding:0 12px; height:34px;
+  border:1px solid transparent; border-radius:8px; white-space:nowrap; text-decoration:none;
+  font:inherit; font-weight:550; font-size:13px; letter-spacing:normal;
+  transition:background .15s, color .15s, border-color .15s;
+}
+#demo button:hover { color:var(--d-text); background:var(--d-select) }
+#demo :focus-visible { outline:2px solid var(--d-accent); outline-offset:2px }
+#demo button[aria-pressed=true] { color:var(--d-text); background:var(--d-select) }
+#demo .d-header {
+  display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center;
+  background:var(--d-toolbar); border-bottom:1px solid var(--d-rule); padding:14px 22px;
+}
+#demo :is(.d-label,.d-controls,.d-tabs,.d-switch,.d-key,.d-heading,.d-rate) { display:flex; align-items:center }
+#demo .d-label { gap:29px }
+#demo .d-dots { width:10px; height:10px; border-radius:50%; margin:0 16px; background:#ffbe50; box-shadow:-16px 0 #fa6f65,16px 0 #52ce86 }
+#demo .d-badge { display:flex; align-items:center; gap:8px; color:var(--d-dim); font-size:12px; font-weight:500 }
+#demo .d-badge::before, #demo .d-session i { content:""; display:block; width:6px; height:6px; border-radius:50%; background:var(--d-accent); box-shadow:0 0 9px color-mix(in srgb,var(--d-accent) 37%,transparent) }
+#demo .d-tabs { gap:3px }
+#demo .d-tabs button[aria-pressed=true] svg { color:var(--d-accent) }
+#demo .d-controls { justify-content:flex-end; gap:10px }
+#demo [data-do=theme] { padding:0; width:34px }
+#demo [data-do=theme] svg { width:18px; height:18px }
+#demo :is([data-do=run],[data-do=reset],[data-do=replay]) {
+  color:var(--d-warn); border-color:color-mix(in srgb,var(--d-warn) 39%,transparent);
+  background:color-mix(in srgb,var(--d-warn) 7%,transparent);
+}
+#demo :is([data-do=run],[data-do=reset],[data-do=replay]):hover { background:color-mix(in srgb,var(--d-warn) 17%,transparent) }
+#demo .d-grid { display:grid; grid-template-columns:44% 56% }
+#demo :is(.d-quotas,.d-traffic,.d-sessions,.d-forecast,.d-preview) { padding:24px var(--d-pad) 28px; min-width:0 }
+#demo .d-quotas { border-right:1px solid var(--d-rule) }
+#demo .d-heading { justify-content:space-between; min-height:30px; gap:8px }
+#demo .d-heading strong { font-size:16px }
+#demo :is(.d-heading,.d-key) span { color:var(--d-dim); font-size:12px }
+#demo .d-switch { padding:2px; border-radius:8px; background:var(--d-panel); border:1px solid var(--d-rule); gap:2px }
+#demo .d-switch button { height:24px; border-radius:5px; font-size:12px; padding:0 10px }
+#demo .d-switch button[aria-pressed=true] { color:var(--d-accent) }
+#demo .d-provider { display:flex; align-items:center; gap:14px; margin-top:25px }
+#demo img { display:block; width:32px; height:32px; object-fit:contain; border-radius:8px }
+#demo .d-antigravity img { background:white; padding:2px }
+#demo .d-meter { flex:1 }
+#demo .d-key { justify-content:space-between; gap:5px }
+#demo .d-provider b { font-size:16px }
+#demo .d-track { height:5px; margin-top:9px; background:var(--d-rule); border-radius:8px; overflow:hidden }
+#demo .d-track i { display:block; height:100%; border-radius:inherit; background:var(--d-fill,var(--d-accent)) }
+#demo .d-claude { --d-fill:#f18a63 }
+#demo .d-codex { --d-fill:#6faaff }
+#demo .d-antigravity { --d-fill:#ac8bff }
+#demo .d-rate { gap:8px; color:var(--d-dim); font-size:12px; margin-top:6px }
+#demo .d-rate svg { color:var(--d-accent); width:21px; height:21px }
+#demo .d-rate b { font-size:24px; color:var(--d-text); letter-spacing:-.05em }
+#demo .d-graph {
+  position:relative; height:112px; margin:15px 11px 20px 36px;
+  color:var(--d-accent); font:11px var(--d-mono); cursor:crosshair;
+}
+#demo .d-graph svg { display:block; width:100%; height:100%; overflow:visible }
+#demo .d-gridlines { stroke:var(--d-rule); fill:none; stroke-dasharray:3 4; vector-effect:non-scaling-stroke }
+#demo .d-graph i { position:absolute; top:31.67%; right:0; height:8px; width:8px; background:currentColor; border-radius:50%; transform:translate(50%,-50%); box-shadow:0 0 0 5px color-mix(in srgb,currentColor 14%,transparent) }
+#demo .d-y, #demo .d-x { position:absolute; display:flex; justify-content:space-between; color:var(--d-scale); pointer-events:none }
+#demo .d-y { right:calc(100% + 10px); text-align:right; flex-direction:column; inset-block:-6px }
+#demo .d-x { top:calc(100% + 11px); inset-inline:-9px }
+#demo .d-tooltip { position:absolute; pointer-events:none; padding:6px 9px; border:1px solid var(--d-edge); border-radius:6px; white-space:nowrap; transform:translate(-50%,-9px); color:var(--d-text); background:var(--d-toolbar); box-shadow:0 6px 20px #0002 }
+#demo .d-sessions { border-top:1px solid var(--d-rule); padding-top:18px }
+#demo .d-sessions small { color:var(--d-dim); font:12px var(--d-mono); padding:2px 6px; margin-left:5px; border-radius:5px; background:var(--d-panel) }
+#demo .d-cards { display:grid; grid-template-columns:repeat(4,1fr); margin-top:14px; gap:12px }
+#demo .d-session { background:var(--d-panel); border-radius:10px; border:1px solid var(--d-rule); padding:13px 15px; min-width:0 }
+#demo .d-session > div:first-child { display:flex; gap:8px; align-items:center; font-weight:550 }
+#demo .d-session b, #demo .d-widget b { margin-left:auto }
+#demo .d-model { margin-top:6px; color:var(--d-dim); font:12px var(--d-mono); overflow-wrap:anywhere }
+#demo .d-forecast .d-heading { justify-content:start; gap:12px }
+#demo .d-forecast-grid { display:grid; grid-template-columns:1fr 1fr; gap:7%; align-items:center; margin:32px 0 }
+#demo .d-forecast-grid > div:last-child { background:var(--d-panel); padding:20px; border-radius:12px; display:grid; gap:20px }
+#demo .d-forecast-grid b { font-size:17px }
+#demo label { margin:30px 0 12px }
+#demo input[type=range] { width:100%; accent-color:var(--d-accent); margin:0; cursor:pointer }
+#demo .d-outlook { color:var(--d-accent); font-weight:550 }
+#demo .d-early { color:var(--d-warn) }
+#demo .d-note { color:var(--d-dim); font-size:13px; line-height:1.65 }
+#demo .d-preview {
+  display:grid; grid-template-columns:minmax(0,380px) minmax(0,300px); justify-content:center; align-items:center;
+  gap:9%; background:radial-gradient(var(--d-rule) 1px, transparent 1px) center / 18px 18px;
+  padding-block:40px; min-height:390px;
+}
+#demo .d-example strong { font-size:24px }
+#demo .d-example p { color:var(--d-dim); font-size:15px; margin:12px 0 20px; line-height:1.6 }
+#demo code { font:13px var(--d-mono); background:var(--d-panel); padding:5px 8px; border-radius:5px; color:var(--d-accent); overflow-wrap:anywhere }
+#demo .d-widget { border-radius:15px; background:var(--d-toolbar); padding:18px; border:1px solid var(--d-edge); box-shadow:0 14px 34px #0002 }
+#demo .d-widget .d-key { margin-top:14px; gap:10px; font-size:13px }
+#demo .d-widget img { width:22px; height:22px; border-radius:6px }
+#demo .d-widget [data-do=compact] { width:100%; border:1px solid var(--d-edge); margin-top:18px }
+#demo .d-breaker {
+  --d-fill:var(--d-warn); display:grid; grid-template-columns:auto 1fr auto auto; align-items:center; gap:16px;
+  background:color-mix(in srgb,var(--d-fill) 7%,var(--d-bg)); padding:18px var(--d-pad);
+  border-bottom:1px solid color-mix(in srgb,var(--d-fill) 30%,transparent);
+}
+#demo .d-breaker > svg { width:30px; height:30px; color:var(--d-fill) }
+#demo .d-breaker strong { color:var(--d-fill); font-size:16px }
+#demo .d-reason { font:13px/1.5 var(--d-mono); margin-top:4px }
+#demo .d-breaker b { font-size:18px; color:var(--d-fill); white-space:nowrap }
+#demo.d-tripped .d-breaker, #demo.d-tripped .d-session:first-child { --d-fill:var(--d-red) }
+#demo.d-tripped .d-session:first-child { border-color:var(--d-red); color:var(--d-red) }
+#demo.d-tripped .d-session:first-child i { background:var(--d-red); box-shadow:none }
+@media (max-width:980px) {
+  #demo .d-grid { grid-template-columns:48% 52% }
+  #demo .d-header { padding:12px 16px }
+  #demo .d-label { gap:18px }
+  #demo .d-tabs button { padding:0 8px }
+  #demo .d-quotas .d-provider { gap:10px }
+  #demo .d-cards { grid-template-columns:repeat(2,1fr) }
+}
+@media (max-width:840px) {
+  #demo .d-header { grid-template-columns:1fr auto; gap:10px }
+  #demo .d-tabs { grid-row:2; grid-column:1/-1; justify-content:center; gap:4px }
+  #demo .d-tabs button { flex:1 }
+  #demo .d-grid, #demo .d-forecast-grid { grid-template-columns:1fr; gap:0 }
+  #demo .d-quotas { border-right:0; border-bottom:1px solid var(--d-rule) }
+  #demo .d-forecast-grid { margin:22px 0; gap:18px }
+  #demo .d-preview { gap:20px }
+  #demo .d-breaker { grid-template-columns:1fr auto; gap:10px }
+  #demo .d-breaker > div { grid-column:1/-1 }
+  #demo .d-breaker > svg { display:none }
+}
+@media (max-width:640px) {
+  #demo .d-preview { grid-template-columns:minmax(0,340px); padding-block:24px }
+  #demo .d-example { text-align:center }
+  #demo .d-example strong { font-size:18px }
+  #demo .d-example p { font-size:14px; margin:6px 0 14px }
+  #demo .d-shell { border-radius:13px }
+  #demo :is(.d-quotas,.d-traffic) { padding-block:17px 22px }
+  #demo .d-provider { margin-top:18px }
+  #demo .d-cards { gap:8px }
+  #demo .d-session { padding:10px; font-size:13px }
+  #demo .d-model { font-size:11px }
+}
+@media (max-width:500px) {
+  #demo { --d-pad:14px; font-size:13px }
+  #demo .d-header { padding:10px }
+  #demo .d-controls { gap:4px }
+  #demo .d-tabs button, #demo .d-controls button { font-size:12px; gap:5px; padding:0 7px }
+  #demo .d-dots { display:none }
+  #demo .d-heading strong { font-size:14px }
+  #demo .d-heading span,#demo .d-key span { font-size:11px }
+  #demo .d-provider img { width:26px; height:26px }
+  #demo .d-provider b { font-size:14px }
+  #demo .d-switch button { padding:0 7px; font-size:11px; height:27px }
+  #demo .d-session > div:first-child { gap:5px }
+  #demo .d-model { font-size:10px }
+}
+@media (max-width:410px) {
+  #demo .d-tabs button svg { display:none }
+  #demo .d-cards { grid-template-columns:1fr }
+  #demo .d-session { padding:9px 12px }
+  #demo .d-provider .d-key { display:block }
+  #demo .d-provider .d-key span { display:block; line-height:1.2; margin-top:2px }
+  #demo .d-track { margin-top:6px }
+  #demo .d-sessions .d-heading { flex-wrap:wrap }
+}

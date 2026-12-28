@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>agentop — Mission control for coding agents</title>
+  <meta name="description" content="A local monitor for Claude Code, Codex and Antigravity. Try a simulated budget circuit breaker, explore quota forecasts and download agentop.">
+  <meta name="theme-color" content="#080c0e">
+  <meta property="og:title" content="agentop — Mission control for coding agents">
+  <meta property="og:description" content="Live token usage, quota forecasts and a per-session API circuit breaker. Explore the interactive demo.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://fishknowit.github.io/agentop/assets/cover.png">
+  <meta property="og:url" content="https://fishknowit.github.io/agentop/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="alternate" hreflang="en" href="https://fishknowit.github.io/agentop/?lang=en">
+  <link rel="alternate" hreflang="zh-CN" href="https://fishknowit.github.io/agentop/?lang=zh">
+  <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="main.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body id="top">
+<header class="mast">
+ <div class="wrap bar">
+  <a class="wordmark" href="#top"><img alt="" src="assets/favicon.svg">agentop</a>
+  <nav id="links">
+    <a href="#demo" data-zh="在线演示">Live demo</a>
+    <a href="#install" data-zh="快速开始">Quick start</a>
+    <a href="#faq" data-zh="常见问题">FAQ</a>
+    <a data-docs href="https://github.com/fishknowit/agentop#readme"><span data-zh="文档">Docs</span> <svg class="ico arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </nav>
+  <div class="actions">
+   <button id="lang" type="button"><svg class="ico globe" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> <span data-zh="EN">中文</span></button>
+   <a class="repo" href="https://github.com/fishknowit/agentop" aria-label="GitHub"><svg class="ico github" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.78 2.71 1.27 3.38.98.1-.75.4-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.82 0C17.18 5.2 18.15 5.5 18.15 5.5c.64 1.6.24 2.78.12 3.07.74.81 1.19 1.84 1.19 3.11 0 4.46-2.72 5.44-5.31 5.72.42.37.79 1.07.79 2.16v3.2c0 .31.21.67.8.55A11.6 11.6 0 0 0 12 .7Z"/></svg> <span>GitHub</span></a>
+   <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg class="ico menu" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 16h18"/></svg></button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <section class="hero">
+  <div class="intro">
+   <a class="flag" href="https://github.com/fishknowit/agentop/releases/tag/v0.5.1"><i></i>v0.5.1 <b></b> <span data-zh="公开测试版">Public Beta</span> <svg class="ico right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+   <h1><span data-zh="AI 编程用量，">Mission control for</span><br><em data-zh="一屏掌握。">coding agents.</em></h1>
+   <p data-zh="实时查看 Claude Code、Codex 和 Antigravity 的剩余额度，设置会话预算，自动拦截失控的 API 重试。">Track token usage and quotas across Claude Code, Codex and Antigravity. Stop runaway API retries with a circuit breaker.</p>
+   <div class="cta">
+    <a class="btn primary" href="#demo"><svg class="ico play" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.8Q5 3 6.7 4l12.2 7q1.6 1 0 2L6.7 20Q5 21 5 19Z" fill="currentColor" stroke="none"/></svg> <span data-zh="体验在线演示">Try live demo</span></a>
+    <a class="btn" href="https://github.com/fishknowit/agentop/releases/download/v0.5.1/agentop.pyz"><svg class="ico download" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> <span data-zh="下载 agentop">Download</span></a>
+   </div>
+   <div class="compat">Python 3.11+ <i></i> <span data-zh="本地运行">Local-first</span> <i></i> <span data-zh="MIT 开源">MIT licensed</span></div>
+  </div>
+  <div class="art" aria-hidden="true">
+   <img class="core" src="assets/core.svg" alt="" width="680" height="500">
+   <span class="chip claude"><img src="assets/claude.png" alt=""></span>
+   <span class="chip codex"><img src="assets/codex.png" alt=""></span>
+   <span class="chip agy"><img src="assets/antigravity.png" alt=""></span>
+  </div>
+ </section>
+ <section id="demo" aria-label="Interactive demo">
+   <noscript>Enable JavaScript for the demo. 请启用 JavaScript 体验在线演示。</noscript>
+ </section>
+ <p class="note"><svg class="ico lock" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 15v2"/></svg> <span data-zh="演示数据均为模拟。不会读取本机日志、连接账号或产生费用。">This demo uses simulated data. No local logs, account access or API charges.</span></p>
+ <section id="install" class="slice">
+  <div class="textblock">
+   <div class="kicker" data-zh="快速开始">Quick start</div>
+   <h2 data-zh="在你的电脑上运行。">Run it locally.</h2>
+   <p data-zh="安装 Python 3.11 或更高版本。下载单文件程序，在下载目录打开终端，运行下方命令。">Use Python 3.11 or later. Download the single file, then run a command from your downloads folder.</p>
+   <a class="mint" href="https://github.com/fishknowit/agentop/releases/download/v0.5.1/agentop.pyz"><svg class="ico download" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> <span data-zh="下载 agentop.pyz">Download agentop.pyz</span></a>
+   <div class="compat">macOS <i></i> Windows <i></i> Linux</div>
+  </div>
+  <div class="shell">
+    <div class="modes">
+      <button data-mode="local" aria-pressed="true" data-zh="监控面板">Dashboard</button>
+      <button data-mode="widget" aria-pressed="false" data-zh="桌面悬浮窗">Widget</button>
+      <button data-mode="demo" aria-pressed="false" data-zh="离线演示">Offline demo</button>
+    </div>
+    <div class="command"><svg class="ico terminal" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m8 0h8"/></svg> <code id="cmd">python agentop.pyz --open</code><button id="copy" aria-label="Copy command"><svg class="ico copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg> <svg class="ico tick" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></div>
+    <div class="hint"><span id="hint"></span> <a data-docs class="mint" href="https://github.com/fishknowit/agentop#readme"><span data-zh="完整指南">Full guide</span> <svg class="ico arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <span role="status" id="copied"></span>
+  </div>
+ </section>
+ <section id="faq" class="slice">
+  <div><div class="kicker" data-zh="常见问题">FAQ</div><h2 data-zh="使用前须知">Good to know.</h2></div>
+  <div class="questions">
+   <details><summary data-zh="订阅账号也能自动熔断吗？">Can it block subscription usage?</summary>
+    <p data-zh="订阅日志只用于监控和告警。只有通过本地代理的兼容 OpenAI 或 Anthropic API 请求才能被拦截。费用按响应中的用量估算，单次请求可能超出预算，后续请求才会被拦截。">Subscription logs support monitoring and alerts. Blocking requires compatible OpenAI or Anthropic API traffic routed through the local proxy. Cost is estimated after each response, so a call can exceed the budget before the next request is blocked.</p></details>
+   <details><summary data-zh="一定要有三个账号吗？">Do I need all three accounts?</summary>
+    <p data-zh="不需要。程序可自动发现支持的本地客户端，也可以手动添加。Claude Code 需要一次性配置状态栏。各平台显示的额度窗口取决于账号实际返回的数据。">No. The local app can discover supported clients, or you can add them manually. Claude Code requires a one-time status line setup. Available quota windows depend on what each provider reports.</p></details>
+   <details><summary data-zh="额度预测是怎么计算的？">How do quota forecasts work?</summary>
+    <p data-zh="Codex 周额度预测使用本次重置周期内最近 24 小时的用量变化，估算耗尽时间与每天可用的额度。用量节奏变化时，预测会随之调整。">For Codex, agentop uses observed weekly quota changes over the last 24 hours within the current reset cycle to estimate time left and a daily allowance. Estimates change as your pace changes.</p></details>
+   <details><summary data-zh="我的数据会发送到哪里？">Where does my data go?</summary>
+    <p data-zh="本页只使用浏览器内的模拟数据。安装后，监控面板在本地运行。获取实时额度时，受支持的客户端可能会联系各自的服务商。使用代理时，请求会转发至配置的上游服务。">This page simulates everything in your browser. The installed dashboard runs locally. Supported clients may contact their providers for live quotas. Proxied requests go to your configured upstream service.</p></details>
+  </div>
+ </section>
+</main>
+<footer class="wrap">
+ <a class="wordmark" href="#top"><img src="assets/favicon.svg" alt="">agentop</a>
+ <a href="https://github.com/fishknowit/agentop/blob/main/LICENSE">MIT</a>
+ <a href="https://github.com/fishknowit/agentop/releases" data-zh="版本记录">Releases</a>
+ <a href="https://github.com/fishknowit/agentop/issues" data-zh="反馈问题">Issues</a>
+ <a href="https://github.com/fishknowit/agentop"><svg class="ico github" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.78 2.71 1.27 3.38.98.1-.75.4-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.82 0C17.18 5.2 18.15 5.5 18.15 5.5c.64 1.6.24 2.78.12 3.07.74.81 1.19 1.84 1.19 3.11 0 4.46-2.72 5.44-5.31 5.72.42.37.79 1.07.79 2.16v3.2c0 .31.21.67.8.55A11.6 11.6 0 0 0 12 .7Z"/></svg> GitHub</a>
+</footer>
+</body>
+</html>

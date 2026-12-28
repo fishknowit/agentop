@@ -2,238 +2,141 @@
 
 <h1><img src="agentop/static/favicon.svg" width="36" alt="" align="absmiddle"> agentop</h1>
 
-**[English](README.md) · [简体中文](README.zh-CN.md)**
+**htop for AI Coding Agents**<br>
+Track token burn, quota resets and retry loops across Claude Code, Codex and Antigravity.
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20(stdlib%20only)-2ea44f)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Cross-Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-555555)](#try-in-10-seconds)
+**[Try the live demo](https://fishknowit.github.io/agentop/?lang=en#demo)** · **[Download agentop.pyz](https://github.com/fishknowit/agentop/releases/download/v0.5.1/agentop.pyz)** · [Website](https://fishknowit.github.io/agentop/?lang=en) · [简体中文](README.zh-CN.md)
 
-<p align="center"><strong>htop for AI Coding Agents — Live token burn, unified quota countdowns, and an active runaway-loop circuit breaker.</strong></p>
+![Four simulated agents run in parallel. The proxy blocks the next retry after api-build reaches its $2 budget.](demo.gif)
 
-<br>
-
-![agentop 10-second circuit breaker demo](demo.gif)
-
-*4 parallel agents (`gpt-6.3-astra`, `claude-opus-5-6`, `claude-sonnet-5-6`, `gemini-4-neon`) → `TS2322` compile loop spikes burn → Circuit Breaker trips at `$2.00` and blocks runaway retries while 3 other agents keep shipping.*<br>
-<sub>Accelerated 10s GIF (trips at 5s); interactive `agentop --demo` plays in real time and trips at 15s.</sub>
+<sub>10-second simulation · One session keeps hitting TS2322. Its next retry is blocked at $2.00 while the other three keep running.</sub>
 
 </div>
 
----
+## Quick start
 
-## Try in 10 Seconds
+**Windows · macOS · Linux** &nbsp; / &nbsp; Python 3.11+ &nbsp; / &nbsp; No third-party runtime packages &nbsp; / &nbsp; [MIT](LICENSE)
 
-Requires **Python 3.11+** only — **zero third-party runtime dependencies**.
-
-Choose **Code → Download ZIP** on this repository and extract the archive, or open your existing checkout. Run these commands from the directory containing `pyproject.toml`. The distribution is named `agentop-local` and installs the `agentop` command.
+[Try it in your browser](https://fishknowit.github.io/agentop/?lang=en#demo) with simulated data. To run locally, [download the single file](https://github.com/fishknowit/agentop/releases/download/v0.5.1/agentop.pyz) and run this in the download directory.
 
 ```sh
-# Run the offline demo without accounts or keys
-python -m agentop --demo
-
-# Optional installation to use the agentop command below
-pipx install .          # or uv tool install .
-
-# Alternatively, build the portable app
-python scripts/build.py dist/agentop.pyz
-python dist/agentop.pyz --demo
+python agentop.pyz --showcase --open --port 0
 ```
 
-### Everyday One-Liners
+This offline preview uses sample quotas for Claude Code, Codex and Antigravity. It needs no account or API key. Use `python3` if needed. Press `q` in the terminal or `Ctrl+C` to stop before trying another mode.
 
-```sh
-# Gate any API-key coding agent (OpenAI/Anthropic-compatible) with a $2.00 circuit breaker
-agentop run --budget 2 --open -- claude "fix failing tests"
-# Reuse an existing proxy with a separate session budget
-agentop run --attach http://127.0.0.1:8788 -- codex
+| What you want to do | Run in a terminal |
+| --- | --- |
+| Watch the budget trip at 15s and the next retry fail at 16s | `python agentop.pyz --demo` |
+| Check your own subscription quotas | `python agentop.pyz --open` |
+| Keep a floating quota widget above your editor | `python agentop.pyz --tray` |
+| Track local Codex and Claude Code sessions | `python agentop.pyz --watch --open` |
+| Set a $2 budget for a compatible API-key client | `python agentop.pyz run --budget 2 --open -- claude "fix failing tests"` |
 
-# Monitor subscription/OAuth sessions (local logs + 5h/7d quotas + web panel)
-agentop --watch --open
+> **What can be blocked?** Log monitoring raises alerts only. The circuit breaker rejects supported requests routed through the local proxy. Subscription sign-ins may bypass it. Costs are [estimates](docs/PRICING.md) calculated after each response, so a call can exceed the remaining budget and missing usage can delay a trip.
 
-# Unified mode: watch local subscription logs AND run the active circuit-breaker proxy together
-agentop --watch --proxy --open
+[Installation guide](https://fishknowit.github.io/agentop/?lang=en#install) · [v0.5.1 Public Beta, packages and checksums](https://github.com/fishknowit/agentop/releases/tag/v0.5.1) · [Configuration](#configuration) · [Security](SECURITY.md)
 
-# Pin the always-on-top desktop floating widget
-agentop --tray
-```
+<details>
+<summary><b>Run from source or install the <code>agentop</code> command</b></summary>
 
-> **API-key vs. Subscription/OAuth routing:** `agentop run` (and `--proxy`) actively gate **API-key OpenAI/Anthropic-compatible endpoints** by injecting loopback `ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL` / `OPENAI_API_BASE` overrides and returning `403 agentop_paused` when a session trips. Subscription/OAuth logins that bypass custom base URLs are tracked passively via `agentop --watch --open` (and `--claude-logs`).
->
-> **Offline 3-provider preview:** Run `agentop --showcase --open --port 0` (or `agentop --showcase --tray --port 0`) to preview Claude Code, Antigravity, and Codex quota windows using simulated data — never touches real sessions or CLIs.
+Clone the repository or extract [the source ZIP](https://github.com/fishknowit/agentop/releases/download/v0.5.1/agentop-0.5.1-source.zip). From the folder containing `pyproject.toml`, run `python -m agentop --demo` or install the `agentop-local` distribution with `pipx install .` or `uv tool install .`. Either installer adds the `agentop` command.
 
----
+Windows launchers in the source folder accept extra CLI flags. Double-click `agentop-tray.cmd`, `agentop-zh.cmd`, `codex-zh.cmd`, `demo.cmd` or `showcase.cmd`.
 
-## Why agentop?
+</details>
 
-Running parallel coding agents shouldn't feel like flying blind with an uncapped credit card:
+## Connect your tools
 
-- **Per-session protection.** The proxy estimates spend from reported usage and rejects the next call after the budget runs out. Repeated tool errors can also trigger a block. Only supported requests routed through the proxy can be blocked.
-- **Quotas and forecasts.** Each client supplies its own quota windows and reset times. The Codex weekly forecast uses observed percentage changes over the last 24 hours within the current reset cycle.
-- **Multi-agent visibility everywhere** — Inspect live token velocity, cache hit ratios, and per-session USD burn in a crisp ANSI **TUI**, a dark/light **Web Dashboard**, or an always-on-top **Floating Desktop Widget**.
+Run `python agentop.pyz --open` to discover installed CLIs, even when their apps are closed. Already signed in? Enabled Codex and Antigravity clients query their providers. Claude Code needs a one-time status line setup. A removed service stays off. To choose services manually, start with `--no-discover`.
 
-### How `agentop` Compares
+| Source | How it connects | What you see |
+| --- | --- | --- |
+| **Claude Code** | The dashboard gives you a `statusLine` setup command for its port. Use `--watch` or `--claude-logs` for JSONL sessions. | Reported 5-hour and weekly windows, reset times and session estimates |
+| **Codex** | App Server calls `account/rateLimits/read` and, when available, `account/usage/read`. Use `--watch` for session logs. | Available quota windows, weekly forecast, daily token history and session usage |
+| **Antigravity** | Local `agy usage --json` | Remaining quota and reset times by model group, including shared pools |
+| **API clients** | `agentop run` or `--proxy` for OpenAI- or Anthropic-compatible requests | Per-session token rates, cache hits, estimated cost and blocked retries |
 
-Other tools in this space are genuinely great at what they focus on — here is an honest comparison:
+**Missing a client?** Install its CLI. An editor extension or Windows script alone may be insufficient. Set `AGENTOP_CODEX_BIN`, `AGENTOP_AGY_BIN` or `AGENTOP_CLAUDE_BIN` to an absolute path to a trusted executable (native `.exe` on Windows). Invalid overrides disable fallback lookup. Restart or choose **Add service → Scan again**.
 
-| Capability | **agentop** | `ccusage` | `CodexBar` | `Claude-Code-Usage-Monitor` | Raw CLI `/stats` |
-| --- | :---: | :---: | :---: | :---: | :---: |
-| **Active `403` runaway-loop & budget circuit breaker** | **Yes** (`run` / `--proxy`) | No | No | No | No |
-| **Unified 3-provider quotas** (Claude + Codex + Antigravity) | **Yes** | Claude & Codex logs | **Yes** (20+ providers) | Claude only | Per-tool only |
-| **Live TUI + Web Dashboard + Floating Desktop Widget** | **All 3** | CLI tables / JSON / MCP | macOS menu bar | Terminal UI | Single terminal |
-| **Cross-platform** (Windows / macOS / Linux) | **All 3** | All 3 (Node/Bun) | macOS native | All 3 (Python) | All 3 |
-| **Zero external runtime dependencies** | **Yes** (stdlib + `.pyz`) | Node/npm packages | Native Swift app | Python deps | Built-in |
-| **Where each shines** | Real-time guardrails + unified 3-view monitoring with zero deps | Fast historical billing tables, JSON exports & MCP integration | Native macOS menu-bar polish & broad provider coverage | Deep Claude Code burn-rate projections & terminal reports | Zero-setup snapshot inside one CLI |
+## Dashboard and widget
 
----
-
-## Visual Showcase
-
-### 1. Unified Multi-Provider Quotas & Weekly Runway *(Dark & Light)*
+### Will your quota last until reset?
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
-  <img src="docs/overview.png" alt="agentop web dashboard showing Claude Code, Antigravity, and Codex quota windows, 5-hour bars, weekly runway, and burn-rate charts">
+  <img src="docs/overview.png" alt="The dashboard compares three providers and estimates how long the remaining Codex quota will last.">
 </picture>
 
-### 2. Live Circuit Breaker, Sessions & Savings *(Dark & Light)*
+The weekly forecast uses observed changes in Codex quota over the last 24 hours of the current cycle. The daily allowance shows how much you can use each day until reset. It never triggers a block.
+
+### Which session keeps retrying?
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/breaker-dark.png">
-  <img src="docs/breaker-light.png" alt="agentop live circuit breaker dashboard showing tripped api-build session, blocked retries, cache savings, and active agents">
+  <img src="docs/breaker-light.png" alt="The api-build session has tripped. The dashboard shows blocked retries, remaining budgets and estimated savings.">
 </picture>
 
-*Per-session budget bars, crimson trip alerts with 1-click **Resume**, blocked-retry feed, prompt-cache net savings (`Cache saved`), estimated circuit-breaker stop-loss (`Est. saved`), and live context fill (`Ctx%`).*
+Compare session budgets, cache savings, estimated savings from blocked retries and context use. After fixing the error, choose **Resume** to start a fresh budget and error window. The cumulative cost stays visible.
 
-### 3. Always-on-Top Desktop Floating Widget
+### Keep quotas in view
 
 <p align="center">
-  <img src="docs/tray-en.png" width="300" alt="English desktop floating widget showing live burn rate, 3-provider quota windows, and reset countdowns">
+  <img src="docs/tray-en.png" width="300" alt="Floating widget showing session activity, token and cost rates, quotas and reset countdowns.">
 </p>
 
-Drag the compact `tkinter` widget anywhere on screen (or use the browser's Document Picture-in-Picture button). Shows live burn rate (`$/m`, `tok/m`, active count), per-provider Weekly & 5-hour countdowns, and a 1-click crimson **Resume** banner + Windows notification if a circuit breaker trips. On Windows, double-click `agentop-tray.cmd` (auto-detects system language, supports notification-area hide/restore), `demo.cmd`, or `showcase.cmd` — all `.cmd` launchers forward extra CLI flags (`%*`). On Linux, if system Python omits Tk, install it once (e.g. `sudo apt install python3-tk` on Debian/Ubuntu or `sudo dnf install python3-tkinter` on Fedora).
+Drag the widget over your editor or use Picture-in-Picture in a supported browser. Windows also supports notifications and hiding the widget in the system tray. Preview it offline with `python agentop.pyz --showcase --tray --port 0`.
 
----
+The widget requires Tk. If your Linux installation omits it, use `sudo apt install python3-tk` on Debian or Ubuntu, or `sudo dnf install python3-tkinter` on Fedora.
 
-## How It Works
+## Configuration
 
-```mermaid
-flowchart LR
-    subgraph Agents["Parallel Coding Agents"]
-        A1["Claude Code / Codex / Aider<br/>(API-key via agentop run)"]
-        A2["Claude Code / Codex / agy<br/>(Subscription logs & quotas)"]
-    end
-
-    subgraph Core["agentop (127.0.0.1 · Zero Dependencies)"]
-        GW["Loopback Gateway :8788<br/>403 Circuit Breaker"]
-        LW["Passive Log Watchers<br/>& Quota Readers"]
-        ENG["In-Memory Engine<br/>Pricing · Cache Saved · Loop Guard"]
-    end
-
-    subgraph Views["3 Live Views"]
-        V1["btop-style TUI<br/>Braille Graph & Modal"]
-        V2["Web Dashboard :8787<br/>Dark & Light + PiP"]
-        V3["Floating Desktop Widget<br/>Tray & Trip Alerts"]
-    end
-
-    A1 -->|"ANTHROPIC / OPENAI_BASE_URL"| GW --> ENG
-    A2 -->|"Read-only JSONL & CLI"| LW --> ENG
-    ENG --> V1
-    ENG --> V2
-    ENG --> V3
-```
-
----
-
-## Supported Agents & Zero-Intrusion Sources
-
-At startup, subscription mode detects installed CLIs even when the apps are closed. Enabled Codex and `agy` clients then query their providers. Claude Code needs a `statusLine` hook. Removed services stay off. Session logs are read only in log mode.
-
-| Agent / Provider | Zero-Intrusion Source | What You Get |
-| --- | --- | --- |
-| **Claude Code** | Passive `$CLAUDE_CONFIG_DIR/projects` (default `~/.claude/projects`) JSONL logs + `statusLine` hook | Live session token/cost tracking (`--watch` or `--claude-logs [DIR]`) + 5h & 7d subscription quota countdowns (`agentop --install-claude-status --port 8787`) |
-| **Codex CLI** | Passive `$CODEX_HOME/sessions/**/rollout-*.jsonl` logs + Codex App Server (`account/rateLimits/read`) | Per-session token velocity, cache hit rate, 5h/7d quotas, and 7-day daily history |
-| **Antigravity (`agy`)** | `agy usage --json` | Gemini group & Claude/GPT shared pool remaining fractions and local-timezone reset countdowns |
-| **Universal Local Proxy** | `--proxy` or `agentop run` (`Anthropic`, `OpenAI`, `Gemini API`, `DeepSeek`, `Qwen`, `OpenRouter`, `Ollama`) | Real-time per-session USD burn, SSE/JSON usage accounting, and automatic `403 agentop_paused` circuit breaker |
-
-**Client missing?** Install the CLI. An editor extension or Windows script alone may be insufficient. Before launching, set `AGENTOP_CODEX_BIN`, `AGENTOP_AGY_BIN` or `AGENTOP_CLAUDE_BIN` to an absolute path to a trusted executable (native `.exe` on Windows). Invalid overrides disable fallback lookup. Restart or choose **Add service → Scan again**.
-
----
-
-## Built-in Security & Privacy Guarantees
-
-These controls assume a single-user workstation.
-
-1. **Single-user loopback trust boundary (`127.0.0.1`)** — The dashboard (`Panel`) and API proxy (`Gateway`) bind exclusively to `127.0.0.1` on separate ports, and control endpoints never share the LLM proxy port. There is no per-user authentication on loopback: any local process on the same machine can access `127.0.0.1:<port>`, so **never expose or port-forward `agentop` to a LAN or public network** (intended for single-user workstations).
-2. **Zero prompt, completion, or credential persistence** — Token counters, USD spend, and rolling error counts live in memory only. Request/response payloads and auth headers are never logged or written to disk.
-3. **Strict CSRF, Host, Origin & CSP hardening** — Control routes enforce exact `Host`/`Origin`/`Sec-Fetch-Site` validation, require `X-Agentop: 1` on `POST`, cap control bodies at 2 KiB, and serve a strict `Content-Security-Policy` (`frame-ancestors 'none'`).
-4. **Client paths.** Discovery skips the current directory, UNC paths and Windows script wrappers. Use trusted install directories and PATH entries. The app does not verify publisher signatures.
-5. **No open relay** — Proxy upstreams are operator-configured only, require HTTPS for non-loopback hosts, strip local browser headers (`Cookie`, `Origin`, `Referer`), and reject browser `Origin` requests.
-6. **Zero dependencies & zero telemetry** — 100% Python 3.11+ standard library with locally bundled assets and brand icons; zero CDNs, analytics, or outbound phone-home.
-
-Read the full threat model and vulnerability disclosure policy in **[SECURITY.md](SECURITY.md)**.
-
----
-
-## Detailed Guides & Reference
+Examples use the installed `agentop` command. With the portable file, use `python agentop.pyz` instead.
 
 <details>
-<summary><b><code>agentop run</code> &amp; Universal Proxy Routing (DeepSeek, Gemini, OpenRouter, Qwen, Ollama, Anthropic)</b></summary>
+<summary><b>Read logs, combine sources and forecast weekly Codex usage</b></summary>
 
-### Single-Command Wrapper (`agentop run`)
+| Goal | Command |
+| --- | --- |
+| Default subscription mode (auto-discover installed CLIs) | `agentop --open` |
+| Skip auto-discovery, use manually chosen services only | `agentop --no-discover --open` |
+| Query Antigravity & Codex CLIs for this run only | `agentop --agy-quota --codex-quota --open` |
+| Read local Codex & Claude Code logs passively | `agentop --watch --open` |
+| Watch only Claude Code JSONL transcripts (optional custom path) | `agentop --claude-logs --open` / `agentop --claude-logs /path/to/projects --open` |
+| Combine passive local logs + active API proxy in one panel | `agentop --watch --proxy --open` |
+| Preload today's local usage since midnight + Codex quotas | `agentop --watch --since-midnight --codex-quota --open` |
 
-`agentop run` launches an ephemeral loopback proxy and dashboard (or attaches to an existing proxy via `--attach`), injects `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, and `OPENAI_API_BASE` into the child process, and propagates the child's exact exit code.
-
-With `--attach`, the shared proxy sets the budget and error limits. Each invocation gets its own name by default, such as `codex-8a27bdf80361`. Reusing an explicit `-s` name shares both counters.
-
-```sh
-# Ephemeral proxy + open browser dashboard for a single API-key agent
-agentop run --budget 2 --error-limit 5 --window 180 --open -- claude "fix failing tests"
-
-# Attach multiple agents to one shared proxy (`agentop --proxy --proxy-port 8788 --open`)
-agentop run -s backend --attach http://127.0.0.1:8788 -- codex
-agentop run -s docs    --attach http://127.0.0.1:8788 -- aider
-```
-
-### Standalone & Unified Proxy Mode
-
-Run the proxy standalone, or combine `--watch --proxy` to monitor local subscription logs and active API traffic on the same dashboard:
-
-```sh
-agentop --watch --proxy --openai-base https://api.deepseek.com --proxy-port 8788 --port 8789 --open
-```
-
-Point your client's Base URL to `http://127.0.0.1:8788/s/<session-name>/v1` (or set header `X-Agentop-Session: <session-name>`). Use a distinct session name per agent to isolate budgets.
-
-| Provider | `--openai-base` | Notes |
-| --- | --- | --- |
-| [OpenAI](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create/) | `https://api.openai.com/v1` | Default upstream (flag optional) |
-| [Gemini API](https://ai.google.dev/gemini-api/docs/openai) | `https://generativelanguage.googleapis.com/v1beta/openai` | OpenAI-compatible endpoint with Gemini key |
-| [DeepSeek](https://api-docs.deepseek.com/) | `https://api.deepseek.com` | Use DeepSeek API key |
-| [OpenRouter](https://openrouter.ai/docs/quickstart) | `https://openrouter.ai/api/v1` | Include provider prefix in model ID |
-| [Qwen / Model Studio](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope) | `https://WORKSPACE_ID.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | Replace workspace & region with your console URL |
-| [Ollama](https://docs.ollama.com/api/openai-compatibility) | `http://127.0.0.1:11434/v1` | Local Ollama server |
-
-- **Anthropic Messages:** Set Base URL to `http://127.0.0.1:8788/s/docs` (client appends `/v1/messages`). Customize upstream origin via `--anthropic`.
-- **OpenAI Responses:** Set Base URL to `http://127.0.0.1:8788/s/test/v1` (client appends `/responses`).
-- **Safety note:** Always stop old client traffic before switching `--openai-base` so credentials are never forwarded to a different vendor.
-- **Limits:** Supports uncompressed JSON `POST` bodies up to 16 MiB (both `Content-Length` and `Transfer-Encoding: chunked`), JSON or SSE responses, automatic `stream_options.include_usage` injection for streaming Chat Completions, and unmetered passthrough for `/v1/messages/count_tokens`, `/v1/responses/input_tokens`, and `GET /v1/models`.
+- **Claude Code logs**<br>
+  Automatically discovers `$CLAUDE_CONFIG_DIR/projects` (default `~/.claude/projects`, up to depth 4 including `subagents/agent-*.jsonl` and 1h/5m prompt cache writes) when `--watch` or `--claude-logs` is used, or pass an explicit directory via `--claude-logs DIR`.
+- **Codex logs**<br>
+  Scans `$CODEX_HOME/sessions` (default `~/.codex/sessions`, override via `--watch "/path/to/sessions"`), tailing up to 64 recent `rollout-*.jsonl` files across active date folders (32 MiB cap per file with `--since-midnight`).
+- **Weekly projection**<br>
+  Computed from net percentage changes over the past 24 hours within the active reset cycle once observations span at least an hour and usage increases by at least one percentage point. Daily token counts are separate from this projection.
+- **Daily budget pacing**<br>
+  Spreads remaining quota evenly until reset as guidance only. The daily suggestion never trips the breaker.
+- **Unified mode**<br>
+  Within the in-memory window of 8,192 IDs or log increments, when both sources share a provider and response ID, the proxy takes precedence and the mirrored log usage is counted once. Without a shared ID, matching by time or token count could discard legitimate calls. Watch only directories outside the proxy traffic in that case. Read-only alerts require manual intervention.
+- **Forecast across restarts**<br>
+  Run `agentop --forecast-history work --open`. Add `--codex-quota` in proxy or log mode. Use a distinct local alias per account and workspace (1–48 ASCII letters, digits, underscores or hyphens). The app cannot detect account changes. The default is memory only.
+- **Cache**<br>
+  This opt-in feature stores only Codex quota timestamps, remaining percentages and reset times in `forecast/` under the configuration directory. Successful syncs retain the latest 24 hours within the current reset cycle. Write failures fall back to memory. Remove this folder after exiting to clear the cache.
 
 </details>
 
 <details>
-<summary><b>Claude Code <code>statusLine</code> Setup &amp; Troubleshooting</b></summary>
+<summary><b>Set up the Claude Code <code>statusLine</code></b></summary>
 
-Configure Claude Code's 5h/7d quota feed in one command:
+Use the command shown in your dashboard to set up 5-hour and weekly reporting. For the default port, run the following command.
 
 ```sh
 agentop --install-claude-status --port 8787
 ```
 
-- **Safe by default:** `--install-claude-status` **refuses to overwrite an existing custom `statusLine`** in `$CLAUDE_CONFIG_DIR/settings.json` (default `~/.claude/settings.json`), leaving your existing setup untouched and prompting for manual configuration instead.
-- Use `--port 8790` with `agentop-zh.cmd` and `agentop-tray.cmd`. Otherwise use the command generated by the open panel. To uninstall only agentop's managed hook: `agentop --remove-claude-status`.
+- **Safe by default**<br>
+  `--install-claude-status` **refuses to overwrite an existing custom `statusLine`** in `$CLAUDE_CONFIG_DIR/settings.json` (default `~/.claude/settings.json`), leaving your existing setup untouched and prompting for manual configuration instead.
+- Use `--port 8790` with `agentop-zh.cmd` and `agentop-tray.cmd`. Otherwise use the command generated by the open panel. Run `agentop --remove-claude-status` to remove only the managed hook.
 
-**Manual `~/.claude/settings.json` snippet:**
+**Manual setup in `~/.claude/settings.json`**
 
 ```json
 {
@@ -249,11 +152,59 @@ For the standalone zipapp, set `"command": "python \"/abs/path/to/agentop.pyz\" 
 </details>
 
 <details>
-<summary><b>Built-in 40+ Model Pricing Catalog, Custom <code>prices.json</code> &amp; Circuit Breaker Tuning</b></summary>
+<summary><b>Route API requests through <code>agentop run</code> or a shared proxy</b></summary>
+
+### Launch a client
+
+`agentop run` launches an ephemeral loopback proxy and dashboard (or attaches to an existing proxy via `--attach`), injects `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, and `OPENAI_API_BASE` into the child process, and propagates the child's exact exit code.
+
+With `--attach`, the shared proxy sets the budget and error limits. Each invocation gets its own name by default, such as `codex-8a27bdf80361`. Reusing an explicit `-s` name shares both counters.
+
+```sh
+# Ephemeral proxy + open browser dashboard for a single API-key agent
+agentop run --budget 2 --error-limit 5 --window 180 --open -- claude "fix failing tests"
+
+# Attach multiple agents to one shared proxy (`agentop --proxy --proxy-port 8788 --open`)
+agentop run -s backend --attach http://127.0.0.1:8788 -- codex
+agentop run -s docs    --attach http://127.0.0.1:8788 -- aider
+```
+
+### Connect other providers
+
+Run the proxy standalone, or combine `--watch --proxy` to monitor local subscription logs and active API traffic on the same dashboard. This example routes OpenAI-compatible requests to DeepSeek.
+
+```sh
+agentop --watch --proxy --openai-base https://api.deepseek.com --proxy-port 8788 --port 8789 --open
+```
+
+Point your OpenAI-compatible client at `http://127.0.0.1:8788/s/<session-name>/v1` or use `http://127.0.0.1:8788/v1` with `X-Agentop-Session: <session-name>`. Use the selected provider’s credentials. Use a distinct session name per agent to isolate budgets.
+
+| Provider | `--openai-base` | Notes |
+| --- | --- | --- |
+| [OpenAI](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create/) | `https://api.openai.com/v1` | Default upstream (flag optional) |
+| [Gemini API](https://ai.google.dev/gemini-api/docs/openai) | `https://generativelanguage.googleapis.com/v1beta/openai` | OpenAI-compatible endpoint with Gemini key |
+| [DeepSeek](https://api-docs.deepseek.com/) | `https://api.deepseek.com` | Use DeepSeek API key |
+| [OpenRouter](https://openrouter.ai/docs/quickstart) | `https://openrouter.ai/api/v1` | Include provider prefix in model ID |
+| [Qwen / Model Studio](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope) | `https://WORKSPACE_ID.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | Replace workspace & region with your console URL |
+| [Ollama](https://docs.ollama.com/api/openai-compatibility) | `http://127.0.0.1:11434/v1` | Local Ollama server |
+
+- **Anthropic Messages**<br>
+  Set Base URL to `http://127.0.0.1:8788/s/docs` (client appends `/v1/messages`). Customize upstream origin via `--anthropic`.
+- **OpenAI Responses**<br>
+  Set Base URL to `http://127.0.0.1:8788/s/test/v1` (client appends `/responses`).
+- **Safety note**<br>
+  Always stop old client traffic before switching `--openai-base` so credentials are never forwarded to a different vendor.
+- **Limits**<br>
+  Supports uncompressed JSON `POST` bodies up to 16 MiB (both `Content-Length` and `Transfer-Encoding: chunked`), JSON or SSE responses, automatic `stream_options.include_usage` injection for streaming Chat Completions, and unmetered passthrough for `/v1/messages/count_tokens`, `/v1/responses/input_tokens`, and `GET /v1/models`.
+
+</details>
+
+<details>
+<summary><b>Set model rates, budgets and repeat-error limits</b></summary>
 
 Prices are estimates. Provider, cache duration, context length, tool fees and discounts can change your actual bill. Review the [price sources and limitations](docs/PRICING.md) and supply your own rates when needed.
 
-To override or add rates, copy [prices.example.json](prices.example.json) to `prices.json` and specify `[input, cache_read, output, cache_write]` in **USD per 1,000,000 tokens**:
+To override or add rates, copy [prices.example.json](prices.example.json) to `prices.json` and specify `[input, cache_read, output, cache_write]` in **USD per 1,000,000 tokens**.
 
 ```sh
 agentop --proxy --port 8789 --prices prices.json --budget 2 --window 180 --error-limit 5 --open
@@ -267,43 +218,24 @@ agentop --proxy --port 8789 --prices prices.json --budget 2 --window 180 --error
 5. Custom global `*` fallback.
 6. Example rates `[2.5, 0.25, 10.0, 3.125]`.
 
-**Circuit breaker rules:**
-- **Budget breaker (`--budget`):** Settles spend after each response and rejects the next request on that session with `403 agentop_paused` once reached.
-- **Repeat-error breaker (`--error-limit` / `--window`):** Trips when `5` matching tool errors occur within `180` seconds, blocking the triggering retry.
-- **Resume:** Press `r` twice in the TUI (or click Resume in the web dashboard) to start a fresh budget & error window while keeping cumulative spend intact.
-- **Capacity and lifetime.** A process keeps up to 512 sessions. Paused and tripped sessions stay until explicitly resumed. When no slot can be reclaimed, new requests are refused. Exiting clears budgets and pauses.
+**Circuit breaker rules**
+- **Budget breaker (`--budget`)**<br>
+  Settles spend after each response and rejects the next request on that session with `403 agentop_paused` once reached.
+- **Repeat-error breaker (`--error-limit` / `--window`)**<br>
+  By default, the proxy blocks the retry that reports the fifth matching tool error in 180 seconds.
+- **Resume**<br>
+  Press `r` twice in the TUI (or click Resume in the web dashboard) to start a fresh budget & error window while keeping cumulative spend intact.
+- **Capacity and lifetime**<br>
+  A process keeps up to 512 sessions. Paused and tripped sessions stay until explicitly resumed. When no slot can be reclaimed, new requests are refused. Exiting clears budgets and pauses.
 
 </details>
 
 <details>
-<summary><b>Watch Mode, Claude Logs (<code>--claude-logs</code>), Unified Mode &amp; Quota Forecasts</b></summary>
-
-| Goal | Command |
-| --- | --- |
-| Default subscription mode (auto-discover installed CLIs) | `agentop --open` |
-| Skip auto-discovery, use manually chosen services only | `agentop --no-discover --open` |
-| Query Antigravity & Codex CLIs for this run only | `agentop --agy-quota --codex-quota --open` |
-| Read local Codex & Claude Code logs passively | `agentop --watch --open` |
-| Watch only Claude Code JSONL transcripts (optional custom path) | `agentop --claude-logs --open` / `agentop --claude-logs /path/to/projects --open` |
-| Combine passive local logs + active API proxy in one panel | `agentop --watch --proxy --open` |
-| Preload today's local usage since midnight + Codex quotas | `agentop --watch --since-midnight --codex-quota --open` |
-
-- **Claude Code logs:** Automatically discovers `$CLAUDE_CONFIG_DIR/projects` (default `~/.claude/projects`, up to depth 4 including `subagents/agent-*.jsonl` and 1h/5m prompt cache writes) when `--watch` or `--claude-logs` is used, or pass an explicit directory via `--claude-logs DIR`.
-- **Codex logs:** Scans `$CODEX_HOME/sessions` (default `~/.codex/sessions`, override via `--watch "/path/to/sessions"`), tailing up to 64 recent `rollout-*.jsonl` files across active date folders (32 MiB cap per file with `--since-midnight`).
-- **Weekly projection:** Computed from net percentage changes over the past 24 hours within the active reset cycle (requires >= 1 hour span and >= 1 percentage point of usage).
-- **Daily budget pacing:** Spreads remaining quota evenly until reset (informational only; never trips the breaker).
-- **Unified mode.** Within the in-memory window of 8,192 IDs or log increments, when both sources share a provider and response ID, the proxy takes precedence and the mirrored log usage is counted once. Without a shared ID, matching by time or token count could discard legitimate calls. Watch only directories outside the proxy traffic in that case. Read-only alerts require manual intervention.
-- **Forecast across restarts.** Run `agentop --forecast-history work --open`. Add `--codex-quota` in proxy or log mode. Use a distinct local alias per account and workspace (1–48 ASCII letters, digits, underscores or hyphens). The app cannot detect account changes. The default is memory only.
-- **Cache.** This opt-in feature stores only Codex quota timestamps, remaining percentages and reset times in `forecast/` under the configuration directory. Successful syncs retain the latest 24 hours within the current reset cycle. Write failures fall back to memory. Remove this folder after exiting to clear the cache.
-
-</details>
-
-<details>
-<summary><b>Language (<code>AGENTOP_LANG</code>), Keyboard Shortcuts, Preferences &amp; Build / Test</b></summary>
+<summary><b>Language, keyboard shortcuts, preferences, build and test commands</b></summary>
 
 ### Language Auto-Detection
 
-`agentop` auto-detects English (`en`) or Simplified Chinese (`zh`) in priority order: `--lang <en|zh>` -> `AGENTOP_LANG` -> `LC_ALL` / `LC_MESSAGES` / `LANG` -> OS UI locale (Windows `GetUserDefaultUILanguage()` / POSIX locale). Set `AGENTOP_LANG=en` or `AGENTOP_LANG=zh` in your shell profile to pin your preferred default.
+`agentop` auto-detects English (`en`) or Simplified Chinese (`zh`) using `--lang <en|zh>` first, then `AGENTOP_LANG`, `LC_ALL` / `LC_MESSAGES` / `LANG` and finally the OS UI locale (Windows `GetUserDefaultUILanguage()` / POSIX locale). Set `AGENTOP_LANG=en` or `AGENTOP_LANG=zh` in your shell profile to pin your preferred default.
 
 ### Terminal Controls
 
@@ -320,8 +252,8 @@ agentop --proxy --port 8789 --prices prices.json --budget 2 --window 180 --error
 ### Preferences File
 
 The preferences file `sources.json` stores only manually added and removed service names. Optional forecast samples are stored separately.
-- **Windows:** `%APPDATA%/agentop/sources.json`
-- **macOS / Linux:** `$XDG_CONFIG_HOME/agentop/sources.json` (default `~/.config/agentop/sources.json`)
+- **Windows** `%APPDATA%/agentop/sources.json`
+- **macOS / Linux** `$XDG_CONFIG_HOME/agentop/sources.json` (default `~/.config/agentop/sources.json`)
 
 ### Build & Test
 
@@ -336,10 +268,39 @@ python -I dist/agentop.pyz --version
 
 </details>
 
----
+## Privacy and local access
 
-## Contributing & License
+The dashboard and proxy listen on separate ports on `127.0.0.1`. There is no per-user sign-in. **Use a single-user workstation and never forward these ports to a network.** Other processes on the same machine can read session status and use the controls.
 
-- Want support for **Gemini CLI, OpenCode, Cursor, Windsurf, Aider**, or another agent? Open an [Agent Request](.github/ISSUE_TEMPLATE/agent_request.md) or read **[CONTRIBUTING.md](CONTRIBUTING.md)** to add an adapter in minutes.
-- Brand & icon attributions: [docs/BRANDS.md](docs/BRANDS.md).
-- Released under the **[MIT License](LICENSE)**.
+- **Storage**<br>
+  Costs and error counts stay in memory. agentop does not save prompts, completions or credentials. Manual service choices and optional forecast samples are stored locally. The app bundles its own assets and sends no analytics.
+- **Network**<br>
+  Live quota checks can contact providers through their CLIs. The proxy forwards payloads and authorization headers to the upstreams you configure. Use trusted addresses. Remote upstreams require HTTPS. The proxy rejects browser `Origin` requests and strips local browser headers.
+- **Discovery**<br>
+  The app skips the current directory, UNC paths and Windows script wrappers. It does not verify publisher signatures. Use trusted installation directories and PATH entries.
+- **Dashboard**<br>
+  Controls validate `Host`, `Origin` and `Sec-Fetch-Site`, enforce a strict CSP, require `X-Agentop: 1` for `POST` and limit control bodies to 2 KiB.
+
+See [SECURITY.md](SECURITY.md) for the threat model and private reporting process.
+
+<details>
+<summary><b>How data reaches the terminal, dashboard and widget</b></summary>
+
+```mermaid
+flowchart LR
+    API["API-key clients"] --> Proxy["Local proxy :8788<br/>Session budgets and retry limits"]
+    Clients["Claude Code / Codex / agy"] --> Readers["CLI quotas and optional log readers"]
+    Proxy --> Engine["In-memory accounting"]
+    Readers --> Engine
+    Engine --> Terminal["Terminal"]
+    Engine --> Panel["Dashboard :8787"]
+    Engine --> Widget["Desktop widget"]
+```
+
+</details>
+
+## Contributing
+
+[Request an integration](https://github.com/fishknowit/agentop/issues/new?template=agent_request.md) for Gemini CLI, OpenCode, Cursor, Windsurf, Aider or another agent. See the [request template](.github/ISSUE_TEMPLATE/agent_request.md) or the [contributor guide](CONTRIBUTING.md) to add an adapter yourself.
+
+[MIT license](LICENSE) · [Brand credits](docs/BRANDS.md) · [Project website](https://fishknowit.github.io/agentop/?lang=en)
